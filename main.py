@@ -10,7 +10,7 @@ for i in range(32):
    k=c*4+(d-(c&1))//2 if 0<=c<8 and 0<=d<8 else -1
    t.append((j,k,dr))
  AD.append(tuple(t))
-TT={};N=[0];BUD=6000;K=[0]*24;H={};A=(0,0,2,4,7,11,16,0)
+TT={};N=[0];BUD=6000;K=[0]*24;A=(0,0,2,4,7,11,16,0)
 class O(Exception):pass
 def cap(b,s,i,p,pa,va,ou):
  m=0
@@ -23,24 +23,22 @@ def cap(b,s,i,p,pa,va,ou):
    b[i]=p;b[j]=q;b[k]=0;m=1
  if not m and len(pa)>1:ou.append((pa,va))
 def gen(b,s):
- c=[]
- for i,p in enumerate(b):
-  if p and (p-1)//2==s:cap(b,s,i,p,(i,),0,c)
- if c:return c,1
- o=[]
+ c=[];o=[]
  for i,p in enumerate(b):
   if p and (p-1)//2==s:
-   for j,k,dr in AD[i]:
-    if not b[j] and(p%2==0 or(s==0)==(dr>0)):
-     o.append(((i,j),40 if(p==1 and j>27)or(p==3 and j<4)else 5))
- return o,0
+   m=len(c);cap(b,s,i,p,(i,),0,c)
+   if len(c)==m:
+    for j,k,dr in AD[i]:
+     if not b[j] and(p%2==0 or(s==0)==(dr>0)):
+      o.append(((i,j),40 if(p==1 and j>27)or(p==3 and j<4)else 5))
+ return(c,1)if c else(o,0)
 def ev(b):
  s=0;n=0;t=0
  for i,p in enumerate(b):
   if p:
    n+=1;r=i//4;f=(i%4)*2+(r&1);g=1 if p<3 else-1
    if p%2:
-    q=r if p==1 else 7-r;h=f if p==1 else 7-f;u=A[q]+(3 if 2<=q<=5 and 2<=h<=5 else 0)-(h==0 or h==7)+(8 if q==0 and h in(2,6)else 4 if q==0 and h==4 else 0);v=g*(100+u);t+=g*100
+    q=r if p==1 else 7-r;h=f if p==1 else 7-f;u=A[q]+(3 if 2<=q<=5 and 2<=h<=5 else 0)-(h in(0,7))+((8 if h in(2,6)else 4)if q==0 and h else 0);v=g*(100+u);t+=g*100
    else:
     u=3*(min(f,7-f)+min(r,7-r))-6;v=g*(130+u);t+=g*130
    s+=v
@@ -72,37 +70,41 @@ def qs(b,s,a,be,q):
  return a
 def ab(b,s,d,a,be,nc,pl):
  if nc>=40:return 0
- ky=(bytes(b),s,d);e=TT.get(ky);ao=a
+ ky=(bytes(b),s);e=TT.get(ky);ao=a;bm=None;dp=-1
  if e:
-  sc,fl,bm=e
-  if fl==0:return sc
-  if fl==1 and sc>=be:return sc
-  if fl==2 and sc<=a:return sc
- else:bm=None
+  sc,fl,bm,dp=e
+  if dp>=d:
+   if fl==0:return sc
+   if fl==1 and sc>=be:return sc
+   if fl==2 and sc<=a:return sc
  ms,cp=gen(b,s)
  if not ms:return-99999+pl
  if d==0:return qs(b,s,a,be,8)
+ if d<3 and not cp:
+  st=ev(b) if s==0 else -ev(b)
+  if st+200*d<=a:return st
  N[0]+=1
  if N[0]>BUD:raise O
- ms.sort(key=lambda x:-(x[1]+(H.get((x[0][0],x[0][-1]),0)if x[1]<100 else 0)+(10000 if x[0]==bm else 9000 if x[0]==K[pl] else 0)))
+ ms.sort(key=lambda x:-(x[1]+(10000 if x[0]==bm else 9000 if x[0]==K[pl] else 0)))
  bs=-999999;bb=None
  for j,(mv,sc) in enumerate(ms):
   z=ap(b,mv)
   if j:
-   r=-ab(b,1-s,d-1,-a-1,-a,0 if cp else nc+1,pl+1)
+   rd=d-1-(j>2 and d>2 and not cp and sc<40)
+   r=-ab(b,1-s,rd,-a-1,-a,0 if cp else nc+1,pl+1)
    if a<r<be:r=-ab(b,1-s,d-1,-be,-a,0 if cp else nc+1,pl+1)
   else:r=-ab(b,1-s,d-1,-be,-a,0 if cp else nc+1,pl+1)
   un(b,mv,z)
   if r>bs:bs=r;bb=mv
   if r>a:a=r
   if a>=be:
-   if not cp:K[pl]=mv;H[(mv[0],mv[-1])]=H.get((mv[0],mv[-1]),0)+d*d
+   if not cp:K[pl]=mv
    break
- TT[ky]=(bs,1 if a>=be else 0 if bs>ao else 2,bb)
+ TT[ky]=(bs,1 if a>=be else 0 if bs>ao else 2,bb,d)
  if len(TT)>400000:TT.clear()
  return bs
 def sq(n):return "abcdefgh"[(n%4)*2+(n//4&1)]+str(n//4+1)
-def idx(n):return(int(n[1])-1)*4+(ord(n[0])-97-((int(n[1])-1)&1))//2
+def idx(n):r=int(n[1])-1;return r*4+(ord(n[0])-97-(r&1))//2
 def parse(pos):
  f=pos.split();b=[0]*32
  for i,ch in enumerate(f[0]):b[i]=".bBwW".index(ch)
@@ -122,7 +124,7 @@ def choose(pos,legal):
   except O:break
  return "".join(sq(i)for i in best)
 def post(p,bo):
- q=u.Request(E+p,data=json.dumps(bo).encode(),headers={"content-type":"application/json"})
+ q=u.Request(E+p,data=json.dumps(bo).encode())
  with u.urlopen(q)as r:return json.load(r)
 while True:
  g=post("/game",{})

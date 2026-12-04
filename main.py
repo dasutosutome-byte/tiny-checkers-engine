@@ -10,7 +10,7 @@ for i in range(32):
    k=c*4+(d-(c&1))//2 if 0<=c<8 and 0<=d<8 else -1
    t.append((j,k,dr))
  AD.append(tuple(t))
-TT={};N=[0];BUD=6000;K=[0]*24;A=(0,0,2,4,7,11,16,0)
+TT={};N=[0];BUD=8500;K=[0]*24;A=(0,0,2,4,7,11,16,0)
 class O(Exception):pass
 def cap(b,s,i,p,pa,va,ou):
  m=0
@@ -90,7 +90,7 @@ def ab(b,s,d,a,be,nc,pl):
  for j,(mv,sc) in enumerate(ms):
   z=ap(b,mv)
   if j:
-   rd=d-1-(j>2 and d>2 and not cp and sc<40)
+   rd=d-1-(j>1 and d>2 and not cp and sc<40)
    r=-ab(b,1-s,rd,-a-1,-a,0 if cp else nc+1,pl+1)
    if a<r<be:r=-ab(b,1-s,d-1,-be,-a,0 if cp else nc+1,pl+1)
   else:r=-ab(b,1-s,d-1,-be,-a,0 if cp else nc+1,pl+1)
@@ -114,7 +114,7 @@ def choose(pos,legal):
  if len(legal)==1:return legal[0]
  lm=[tuple(idx(m[i:i+2])for i in range(0,len(m),2))for m in legal]
  sc={m:0 for m in lm};best=lm[0];N[0]=0
- for d in range(1,13):
+ for d in range(1,15):
   try:
    o=sorted(lm,key=lambda m:-sc[m]);bs=-999999
    for mv in o:
